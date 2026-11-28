@@ -235,6 +235,31 @@
     }
   },
   {
+    "id": "syncthing",
+    "name": "Syncthing",
+    "description": "Backups and file sync with your computers and other phones, peer to peer and encrypted, with no cloud. Folders shared with the phone go to the media library's Backup folder; make them Receive Only for a backup copy.",
+    "port": 8384,
+    "size": "≈ 30 MB",
+    "install": "apk add --no-cache syncthing\nmkdir -p /media/Backup /var/lib/syncthing\n# Only on first install, so the user's devices, folders and password are kept.\nif [ ! -e /var/lib/syncthing/config.xml ]; then\n  pass=$(head -c 9 /dev/urandom | od -An -tx1 | tr -d ' \\n')\n  syncthing generate --home=/var/lib/syncthing --gui-user=admin --gui-password=\"$pass\" --no-port-probing >/dev/null\n  printf %s \"$pass\" > /var/lib/syncthing/.homedroid-password\n  chmod 600 /var/lib/syncthing/.homedroid-password\n  # Other devices see the phone as \"Homedroid\"; the web UI is reached from other devices; no usage or crash reports (Homedroid sends\n  # nothing anywhere); folders accepted from other devices go to /media/Backup, and file\n  # permissions are not synced, since phone storage may not keep them.\n  sed -i \\\n    -e '1,/<device /s|<device \\(.*\\) name=\"[^\"]*\"|<device \\1 name=\"Homedroid\"|' \\\n    -e 's|<address>127.0.0.1:8384</address>|<address>0.0.0.0:8384</address>|' \\\n    -e 's|<startBrowser>true</startBrowser>|<startBrowser>false</startBrowser>|' \\\n    -e 's|<urAccepted>0</urAccepted>|<urAccepted>-1</urAccepted>|' \\\n    -e 's|<crashReportingEnabled>true</crashReportingEnabled>|<crashReportingEnabled>false</crashReportingEnabled>|' \\\n    -e '/<defaults>/,/<\\/defaults>/s|<folder id=\"\" label=\"\" path=\"\"|<folder id=\"\" label=\"\" path=\"/media/Backup\"|' \\\n    -e '/<defaults>/,/<\\/defaults>/s|ignorePerms=\"false\"|ignorePerms=\"true\"|' \\\n    /var/lib/syncthing/config.xml\nfi\ncat > /usr/local/bin/homedroid-syncthing <<'SH'\n#!/bin/sh\n# Starts Syncthing for Homedroid. The module card shows the first password from this line;\n# Homedroid's supervisor restarts it, so Syncthing's own monitor process (about 20 MB) is\n# skipped: STMONITORED tells Syncthing it already runs under one.\npw=/var/lib/syncthing/.homedroid-password\n[ -s \"$pw\" ] && echo \"Web UI login: admin / $(cat \"$pw\")\"\nSTMONITORED=1 exec syncthing serve --home=/var/lib/syncthing --no-browser --no-restart --no-upgrade\nSH\nchmod +x /usr/local/bin/homedroid-syncthing",
+    "uninstall": "apk del syncthing; rm -f /usr/local/bin/homedroid-syncthing",
+    "data": [
+      "/var/lib/syncthing"
+    ],
+    "run": [
+      "/usr/local/bin/homedroid-syncthing"
+    ],
+    "env": {},
+    "storage": {
+      "path": "/media",
+      "label": "Media library",
+      "shared": "Media"
+    },
+    "notice": {
+      "pattern": "Web UI login: admin / (\\S+)",
+      "text": "Web UI login: admin / $1 (the first password; set your own under Actions → Settings → GUI)"
+    }
+  },
+  {
     "id": "immich",
     "name": "Immich",
     "description": "Photo and video backup with the Immich phone apps. Face and object recognition are off: too heavy for phones.",

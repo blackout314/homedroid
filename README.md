@@ -110,6 +110,7 @@ use a trusted network or an encrypted tunnel.
 | Caddy | Serves `~/www` and hosted sites | 8080 |
 | Jellyfin | Media library with phone hardware encoding through MediaCodec | 8096 |
 | Immich | Photo/video backup; machine learning disabled | 2283 |
+| Syncthing | Backups and file sync with your computers, peer to peer, no cloud | 8384 |
 | qBittorrent | Downloads into Jellyfin’s shared Media folder | 8081 |
 | Prowlarr | Torrent indexers in one place, synced to Radarr and Sonarr | 9696 |
 | Radarr / Sonarr | Find, download and file movies / TV shows | 7878 / 8989 |
@@ -155,6 +156,7 @@ each module card, and the phone app on each app.
 | Sonarr | 200–300 MB | low | Busier while importing downloads or rescanning a large library. |
 | Jellyseerr (Seerr) | 190–300 MB | low | Mostly idle; looks up movies and shows when you browse. |
 | Home Assistant | 300–500 MB | medium | Depends on your integrations; low for most homes. |
+| Syncthing | 30–60 MB | low | Mostly idle; hashing new or changed files keeps a core busy for a while. |
 | Immich | 0.8–1.5 GB | high | Thumbnails and video conversion after uploads use every core, then it settles. Face and object recognition stay off. |
 | AdGuard Home | 40–100 MB | low | Bigger blocklists use more memory. |
 | Mail (Stalwart) | 80–200 MB | low | Spam checks add a little for each message. |
